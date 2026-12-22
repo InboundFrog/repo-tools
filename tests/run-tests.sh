@@ -411,6 +411,10 @@ fake repos/octo/app/actions/permissions '{"enabled": true, "allowed_actions": "a
 out=$(protect --dry-run octo/app)
 assert_contains "security updates already on: left alone" "Dependabot security updates already enabled" "$out"
 assert_not_contains "Actions already on: left alone" "PUT repos/octo/app/actions/permissions"$'\n' "$out"
+fake repos/octo/app/code-scanning/default-setup '{"state": "not-configured"}'
+out=$(protect --dry-run octo/app)
+assert_contains "dry run shows CodeQL default setup being enabled" "[dry-run] PATCH repos/octo/app/code-scanning/default-setup" "$out"
+fake repos/octo/app/code-scanning/default-setup '{"state": "configured"}'
 
 assert_contains "unknown merge method refused" "exit 1" "$(RT_MERGE_METHODS=squish protect --dry-run octo/app)"
 assert_contains "empty merge methods refused" "exit 1" "$(RT_MERGE_METHODS=, protect --dry-run octo/app)"

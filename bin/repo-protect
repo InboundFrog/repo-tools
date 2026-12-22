@@ -205,12 +205,13 @@ check_other_rulesets() {
 # Sets CODEQL_ON once it is on (or would be, in a dry run): the ruleset only
 # gates merges on CodeQL where results are sure to arrive for every PR.
 enable_codeql() {
-  local state
+  local state quiet=/dev/null # the API's refusal is explained below; a dry run's [dry-run] line must still show
+  ((RT_DRY_RUN)) && quiet=/dev/stderr
   state=$(gh api "repos/$RT_REPO/code-scanning/default-setup" --jq .state 2>/dev/null) || state=unknown
   if [[ $state == configured ]]; then
     ok "CodeQL default setup already on"
     CODEQL_ON=true
-  elif rt_api PATCH "repos/$RT_REPO/code-scanning/default-setup" '{"state": "configured"}' 2>/dev/null; then
+  elif rt_api PATCH "repos/$RT_REPO/code-scanning/default-setup" '{"state": "configured"}' 2>"$quiet"; then
     rt_done "CodeQL default setup enabled"
     CODEQL_ON=true
   else
